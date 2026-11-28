@@ -1,6 +1,8 @@
 import * as Yup from 'yup';
 import User from '../models/User.js';
+import jtw from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import authConfig from './../../config/auth.js';
 
 class SessionController {
   async store(request, response) {
@@ -39,11 +41,15 @@ const { email, password } = request.body;
    }
 
 
+    const token = jtw.sign({ id: existingUser.id}, authConfig.secret, {
+      expiresIn: authConfig.expiresIn,
+    })
     return response.status(200).json({ 
         id: existingUser.id,
         name: existingUser.name,
         email: existingUser.email,
-        admin: existingUser.admin
+        admin: existingUser.admin,
+        token,
     });
   }
 
